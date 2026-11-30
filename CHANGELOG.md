@@ -63,6 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Internal
 
+- **`rustix` 1.1.6 in the lock file** (was 1.1.4, RUSTSEC-2026-0486), reached only through
+  the tests' `tempfile`; the published crate does not depend on it.
 - **`read_edid` is tested against maquette's simulated sink** (`tests/edid.rs`, a
   dev-dependency on maquette): its EDID behind the E-DDC segment pointer over a simulated
   DDC bus, with bus capabilities and faults set per test.
