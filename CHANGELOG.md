@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-30
+
+### Changed
+
+- **Accepts display-types 0.6** (the requirement is `>=0.4.3, <0.7`), so hdmi-hal-i2c-dev
+  builds alongside piaf 0.8 and concordance 0.4 (with hdmi-hal 0.7.1). It uses none of the
+  display-types types that changed in 0.6.
+- **Accepts piaf 0.8** (the requirement is `>=0.7, <0.9`). The EDID reading it uses
+  (`piaf::read`, `parse_edid`) is the same in piaf 0.7 and 0.8.
 ## [0.5.0] - 2026-11-22
 
 ### Breaking changes
@@ -63,6 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Internal
 
+- **`rustix` 1.1.6 in the lock file** (was 1.1.4, RUSTSEC-2026-0486), reached only through
+  the tests' `tempfile`; the published crate does not depend on it.
 - **`read_edid` is tested against maquette's simulated sink** (`tests/edid.rs`, a
   dev-dependency on maquette): its EDID behind the E-DDC segment pointer over a simulated
   DDC bus, with bus capabilities and faults set per test.
