@@ -193,9 +193,9 @@ checksum = "616ec5685824bcc94416c6d4a7a446eea774a31efd7062c8480ba6fd06d7a6e5"
 
 [[package]]
 name = "maquette"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9ba101d565ea1c20d213859f8c202caf28b7b28371de20bafa505bd7ba5231d5"
+checksum = "4f15b469823ed9f4a914332fb9fd999ccd71e802a5ab044d835575645364c1ca"
 dependencies = [
  "critical-section",
  "hdmi-hal",
@@ -226,9 +226,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "piaf"
-version = "0.8.0"
+version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c4fb8bad95a555a97769ca0b4a88f1c265543f5f30b2f507be02fe224e748de1"
+checksum = "1b7d2fdccdfb3ea94238a031c0f2444ba462387af38509c4204775b18a6866f4"
 dependencies = [
  "bitflags 2.11.1",
  "display-types",
