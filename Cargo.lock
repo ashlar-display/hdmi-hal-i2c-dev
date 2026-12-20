@@ -48,6 +48,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "display-types"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "028c67840fbf2713c44c0e2e3ee81adf3208aaa2da0d13ae95cfebde21e4fbec"
+dependencies = [
+ "bitflags 2.11.1",
+]
+
+[[package]]
 name = "equivalent"
 version = "1.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -109,14 +118,14 @@ version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1bf891d591d41dbdfeb170ac3e0019a32ef6a8e1afa6ad09c2c1d766ceaa4866"
 dependencies = [
- "display-types",
+ "display-types 0.6.0",
 ]
 
 [[package]]
 name = "hdmi-hal-i2c-dev"
 version = "0.6.0"
 dependencies = [
- "display-types",
+ "display-types 0.7.1",
  "hdmi-hal",
  "i2cdev",
  "libc",
@@ -231,7 +240,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1b7d2fdccdfb3ea94238a031c0f2444ba462387af38509c4204775b18a6866f4"
 dependencies = [
  "bitflags 2.11.1",
- "display-types",
+ "display-types 0.7.1",
  "thiserror",
 ]
 
