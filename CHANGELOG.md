@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking changes
+
+- **Requires hdmi-hal 0.8** (the requirement was `0.7`), whose traits the backend implements.
+- **Requires display-types 0.8.1 and piaf 0.11** (the requirements were `>=0.4.3, <0.7` and
+  `>=0.7, <0.9`), so the backend builds alongside concordance 0.5. The display-types and piaf
+  types in its API (`read_edid`'s read plan, errors and warnings among them) are now theirs
+  at these releases: a project that names either itself moves with it.
+
 ### Internal
+
+- Tests run against maquette 0.2.
 
 - Coverage runs the shared steps in `ashlar-display/.github`, and the ratchet commit is signed.
 - Coverage runs in its own `coverage.yml`.
