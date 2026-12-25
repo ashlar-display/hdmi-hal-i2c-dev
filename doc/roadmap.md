@@ -16,7 +16,7 @@ move to a dedicated `linux-drm` (or similarly named) utility crate, and this cra
 should take a dependency on it.
 
 **Trigger:** a second crate needs `connector_ddc_adapter`, or `piaf` needs to locate a
-DDC bus without going through SCDC.
+DDC bus without depending on this backend.
 
 ## `from_file` constructor for `I2cDevBus`
 
