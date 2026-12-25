@@ -50,7 +50,7 @@ is fine.
 
 ## Publishing and upstream dependencies
 
-This crate depends on `hdmi-hal`. Changes to the `ScdcTransport` or `HdmiPhy` trait
+This crate depends on `hdmi-hal`. Changes to the `DdcBus`, `FrlPhy` or `TmdsPhy` trait
 surfaces in `hdmi-hal` are breaking changes for this crate. The workflow is:
 
 1. Merge, tag, and publish the `hdmi-hal` change.

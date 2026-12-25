@@ -105,7 +105,7 @@ flowchart LR
     kernel["/dev/i2c-N (Linux i2c-dev)"]
     protocol["culvert, plumbob"]
 
-    hal -->|"ScdcTransport, HdmiPhy"| dev
+    hal -->|"DdcBus, FrlPhy, TmdsPhy"| dev
     dev --> kernel
     protocol -->|"drive the traits"| dev
 ```
@@ -118,8 +118,7 @@ runs over a production backend without change.
 
 - **PHY programming** — Linux has no standard userspace interface to HDMI PHY registers;
   `StubPhy` forwards each call to a callback instead.
-- **EDID reads** — EDID is at I²C address 0x50 on the DDC bus; this crate implements the
-  SCDC transport at 0x54. Parsing EDID is piaf's.
+- **EDID parsing** — `edid::read_edid` reads the blocks; parsing them is piaf's.
 - **CEC, hotplug detection and enumerating connectors** — `connector_ddc_adapter` resolves
   one named connector; the rest is the caller's.
 - **The production path** — that is a kernel driver using the DRM driver's `i2c_adapter`.
