@@ -50,10 +50,12 @@ is fine.
 
 ## Publishing and upstream dependencies
 
-This crate depends on `hdmi-hal`. Changes to the `DdcBus`, `FrlPhy` or `TmdsPhy` trait
-surfaces in `hdmi-hal` are breaking changes for this crate. The workflow is:
+This crate depends on `hdmi-hal`, `piaf` and `display-types`. It implements `hdmi-hal`'s
+`DdcBus`, `DdcError`, `FrlPhy` and `TmdsPhy` traits and has types from all three crates in
+its public API, so a breaking change to any of these is a breaking change for this crate.
+The workflow is:
 
-1. Merge, tag, and publish the `hdmi-hal` change.
+1. Merge, tag, and publish the upstream change.
 2. Update the version constraint in this crate's `Cargo.toml`.
 3. Update `CHANGELOG.md` and open a PR.
 

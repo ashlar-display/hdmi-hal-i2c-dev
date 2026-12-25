@@ -64,10 +64,9 @@ lookup. Placing it here forces those callers to depend on this I²C backend to o
 general utility function.
 
 It lives here because there is currently no second consumer. When a second crate in this
-stack needs DDC adapter resolution — or when `piaf` or any other crate needs to locate a
-DDC bus without depending on this backend — `connector_ddc_adapter` should move to a
-dedicated `linux-drm` (or similarly named) utility crate, and this crate should take a
-dependency on it.
+stack needs DDC adapter resolution, `connector_ddc_adapter` should move to a dedicated
+`linux-drm` (or similarly named) utility crate, and this crate should take a dependency on
+it.
 
 ---
 
@@ -636,9 +635,10 @@ not appropriate here.
   alongside the rest of the stack (`I2cDevError`, `I2cErrorKind`, `PhyCall`), so that
   adding variants does not force dependent crates to update exhaustive matches they do not
   own.
-- **Minimal scope.** This crate does exactly two things: implement `ScdcTransport` over
-  `i2c-dev`, and stub `FrlPhy` and `TmdsPhy`. Discovery helpers are included because they are inseparable
-  from usability, not because this is a general-purpose DRM sysfs library.
+- **Minimal scope.** This crate does three things: implement `DdcBus` over `i2c-dev`, stub
+  `FrlPhy` and `TmdsPhy`, and read the EDID over a `DdcBus`. Discovery helpers are included
+  because they are inseparable from usability, not because this is a general-purpose DRM sysfs
+  library.
 - **No unsafe code.** `#![forbid(unsafe_code)]`. I²C device access is performed through
   `i2cdev`, which provides safe Rust wrappers over the `i2c-dev` kernel interface. All
   unsafe is contained within that crate.
