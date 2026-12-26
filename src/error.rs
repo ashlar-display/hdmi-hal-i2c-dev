@@ -16,7 +16,8 @@ pub enum I2cDevError {
         connector: String,
     },
     /// The connector exists in sysfs but has no `ddc` symlink.
-    /// Common for non-HDMI connectors and HDMI ports with no sink attached.
+    /// The connector's driver sets no DDC adapter for it; whether a sink is attached makes
+    /// no difference.
     ConnectorHasNoDdcAdapter {
         /// The connector name that was looked up.
         connector: String,
@@ -167,7 +168,7 @@ impl std::fmt::Display for I2cDevError {
             Self::ConnectorHasNoDdcAdapter { connector } => {
                 write!(
                     f,
-                    "connector {connector} has no DDC adapter (no sink attached, or not an HDMI port)"
+                    "connector {connector} has no DDC adapter (its driver sets none)"
                 )
             }
             Self::DdcAdapterIndexUnparseable { symlink_target } => {

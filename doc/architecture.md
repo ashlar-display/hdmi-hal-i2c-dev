@@ -137,12 +137,12 @@ let path = connector_ddc_adapter("card0-HDMI-A-1")?;
 let bus = I2cDevBus::open(path)?;
 ```
 
-**Hotplug sensitivity.** The `ddc` symlink is created by the kernel when a sink is
-connected and removed when it disconnects. Calling `connector_ddc_adapter` with no sink
-attached produces `ConnectorHasNoDdcAdapter` — the same error returned for a non-HDMI
-port. The two conditions are indistinguishable from this crate's perspective. Callers that
-need to distinguish them must monitor connector state through other means (e.g. DRM uevents)
-before calling this function.
+**Not a hotplug signal.** The kernel creates the `ddc` symlink when the connector is
+registered, if its driver has set a DDC adapter for it, and removes it when the connector is
+unregistered (Linux `drivers/gpu/drm/drm_sysfs.c`). The link is there with or without a
+sink, so a path from `connector_ddc_adapter` says nothing about whether one is attached,
+and `ConnectorHasNoDdcAdapter` means the driver set no adapter. A caller that needs to know
+whether a sink is attached reads the connector's `status` or watches DRM uevents.
 
 **TOCTOU.** There is an inherent window between `connector_ddc_adapter` returning a path
 and `I2cDevBus::open` consuming it. On systems with dynamic adapter numbering, the
@@ -424,7 +424,8 @@ pub enum I2cDevError {
     /// The specified DRM connector was not found in sysfs.
     ConnectorNotFound { connector: String },
     /// The connector exists in sysfs but has no `ddc` symlink.
-    /// Common for non-HDMI connectors and HDMI ports with no sink attached.
+    /// The connector's driver sets no DDC adapter for it; whether a sink is attached makes
+    /// no difference.
     ConnectorHasNoDdcAdapter { connector: String },
     /// The `ddc` symlink exists but its target does not contain a recognizable
     /// adapter index. This indicates an unexpected sysfs layout.
@@ -518,7 +519,7 @@ layer boundary. `amdgpu_dm_i2c_xfer` maps `false` unconditionally to `-EIO`. Eve
 transaction failure surfaces as `EIO` regardless of the actual bus condition.
 
 On `amdgpu`, a failed transfer's `I2cErrorKind` will always be `Unknown { errno: EIO }`.
-The named variants (`AddressNack`, `Timeout`, etc.) are unreachable on this hardware. This
+The named variants (`AddressNack`, `ClockStretchTimeout`, etc.) are unreachable on this hardware. This
 is a driver deficiency — the driver has the information internally and discards it — not a
 kernel interface limitation. The richer variant set is retained because it is correct per
 the kernel's documented vocabulary and meaningful on compliant adapters.
@@ -539,8 +540,11 @@ let bus = I2cDevBus::open(path)?;
 let transport = ScdcOverDdc::new(&bus).expect("the adapter reaches SCDC");
 let scdc = Scdc::new(transport);                            // culvert
 let phy = StubPhy::new(|call| eprintln!("{call:?}"));      // log PHY calls to stderr
-let mut trainer = FrlTrainer::new(scdc, phy);               // plumbob
-let outcome = trainer.train_at_rate(HdmiForumFrl::Rate6Gbps4Lanes, &TrainingConfig::default())?;
+// `clock` and `delay` are the caller's implementations of hdmi-hal's `Clock` and `Delay`.
+let mut trainer = FrlTrainer::new(scdc, phy, clock, delay); // plumbob
+let outcome = trainer
+    .train_at_rate(HdmiForumFrl::Rate6Gbps4Lanes, &TrainingConfig::default())
+    .map_err(|e| format!("{e:?}"))?;                         // no `std::error::Error` impl
 ```
 
 ---

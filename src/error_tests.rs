@@ -26,7 +26,7 @@ fn display_connector_has_no_ddc_adapter() {
     };
     assert_eq!(
         e.to_string(),
-        "connector card0-HDMI-A-1 has no DDC adapter (no sink attached, or not an HDMI port)"
+        "connector card0-HDMI-A-1 has no DDC adapter (its driver sets none)"
     );
 }
 

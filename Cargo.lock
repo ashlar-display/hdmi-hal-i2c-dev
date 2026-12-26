@@ -227,9 +227,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "piaf"
-version = "0.11.0"
+version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8b2720d29b5a6781ce49d01b486a10efd757c55f43207fd0acff4074e352a514"
+checksum = "eb3278d0eec2364e281eb8286504531e4fff3d9c2deb809b855d3f33b54b5299"
 dependencies = [
  "bitflags 2.11.1",
  "display-types",
