@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Mutation testing (cargo-mutants) runs the shared workflow in `ashlar-display/.github`: on
   pull requests for the changed lines, weekly in full.
+- Release commits are signed: release-prep calls the shared workflow at v1.5.2.
 
 ## [0.7.0] - 2026-12-21
 

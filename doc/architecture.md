@@ -519,7 +519,7 @@ layer boundary. `amdgpu_dm_i2c_xfer` maps `false` unconditionally to `-EIO`. Eve
 transaction failure surfaces as `EIO` regardless of the actual bus condition.
 
 On `amdgpu`, a failed transfer's `I2cErrorKind` will always be `Unknown { errno: EIO }`.
-The named variants (`AddressNack`, `Timeout`, etc.) are unreachable on this hardware. This
+The named variants (`AddressNack`, `ClockStretchTimeout`, etc.) are unreachable on this hardware. This
 is a driver deficiency — the driver has the information internally and discards it — not a
 kernel interface limitation. The richer variant set is retained because it is correct per
 the kernel's documented vocabulary and meaningful on compliant adapters.
