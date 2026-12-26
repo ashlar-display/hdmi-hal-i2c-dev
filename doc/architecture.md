@@ -540,8 +540,11 @@ let bus = I2cDevBus::open(path)?;
 let transport = ScdcOverDdc::new(&bus).expect("the adapter reaches SCDC");
 let scdc = Scdc::new(transport);                            // culvert
 let phy = StubPhy::new(|call| eprintln!("{call:?}"));      // log PHY calls to stderr
-let mut trainer = FrlTrainer::new(scdc, phy);               // plumbob
-let outcome = trainer.train_at_rate(HdmiForumFrl::Rate6Gbps4Lanes, &TrainingConfig::default())?;
+// `clock` and `delay` are the caller's implementations of hdmi-hal's `Clock` and `Delay`.
+let mut trainer = FrlTrainer::new(scdc, phy, clock, delay); // plumbob
+let outcome = trainer
+    .train_at_rate(HdmiForumFrl::Rate6Gbps4Lanes, &TrainingConfig::default())
+    .map_err(|e| format!("{e:?}"))?;                         // no `std::error::Error` impl
 ```
 
 ---
