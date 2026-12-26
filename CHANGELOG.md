@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The docs and the `ConnectorHasNoDdcAdapter` message no longer say the `ddc` symlink
+  depends on a sink.** The kernel creates it for a connector whose driver sets a DDC adapter,
+  with or without a sink: the message now says the driver sets none, and a successful
+  `connector_ddc_adapter` is no sign that a sink is attached.
 - **The README no longer lists reading the EDID as out of scope**: `edid::read_edid` reads
   it, and parsing it is piaf's. The README and `CONTRIBUTING.md` also name the traits the
   backend implements, where they named `HdmiPhy`, which hdmi-hal no longer has, and the

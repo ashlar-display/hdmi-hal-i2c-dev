@@ -137,12 +137,12 @@ let path = connector_ddc_adapter("card0-HDMI-A-1")?;
 let bus = I2cDevBus::open(path)?;
 ```
 
-**Hotplug sensitivity.** The `ddc` symlink is created by the kernel when a sink is
-connected and removed when it disconnects. Calling `connector_ddc_adapter` with no sink
-attached produces `ConnectorHasNoDdcAdapter` — the same error returned for a non-HDMI
-port. The two conditions are indistinguishable from this crate's perspective. Callers that
-need to distinguish them must monitor connector state through other means (e.g. DRM uevents)
-before calling this function.
+**Not a hotplug signal.** The kernel creates the `ddc` symlink when the connector is
+registered, if its driver has set a DDC adapter for it, and removes it when the connector is
+unregistered (Linux `drivers/gpu/drm/drm_sysfs.c`). The link is there with or without a
+sink, so a path from `connector_ddc_adapter` says nothing about whether one is attached,
+and `ConnectorHasNoDdcAdapter` means the driver set no adapter. A caller that needs to know
+whether a sink is attached reads the connector's `status` or watches DRM uevents.
 
 **TOCTOU.** There is an inherent window between `connector_ddc_adapter` returning a path
 and `I2cDevBus::open` consuming it. On systems with dynamic adapter numbering, the
@@ -424,7 +424,8 @@ pub enum I2cDevError {
     /// The specified DRM connector was not found in sysfs.
     ConnectorNotFound { connector: String },
     /// The connector exists in sysfs but has no `ddc` symlink.
-    /// Common for non-HDMI connectors and HDMI ports with no sink attached.
+    /// The connector's driver sets no DDC adapter for it; whether a sink is attached makes
+    /// no difference.
     ConnectorHasNoDdcAdapter { connector: String },
     /// The `ddc` symlink exists but its target does not contain a recognizable
     /// adapter index. This indicates an unexpected sysfs layout.
