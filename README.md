@@ -100,26 +100,31 @@ See [`doc/architecture.md`] for details.
 
 ```mermaid
 flowchart LR
+    types["display-types"]
     hal["hdmi-hal (traits)"]
+    piaf["piaf"]
     dev["hdmi-hal-i2c-dev"]
     kernel["/dev/i2c-N (Linux i2c-dev)"]
-    protocol["culvert, plumbob"]
+    culvert["culvert"]
+    link["plumbob, spiritlevel"]
 
-    hal -->|"ScdcTransport, HdmiPhy"| dev
+    types --> dev
+    hal -->|"DdcBus, FrlPhy, TmdsPhy"| dev
+    piaf -->|"EDID read plan"| dev
     dev --> kernel
-    protocol -->|"drive the traits"| dev
+    culvert -->|"ScdcTransport: ScdcOverDdc over I2cDevBus"| dev
+    link -->|"FrlPhy, TmdsPhy: StubPhy"| dev
 ```
 
-`hdmi-hal-i2c-dev` implements [`hdmi-hal`]'s traits for Linux userspace; the protocol
-crates ([`culvert`], [`plumbob`]) drive it through those traits, so the same code later
-runs over a production backend without change.
+`hdmi-hal-i2c-dev` implements [`hdmi-hal`]'s traits for Linux userspace and reads the EDID
+with [`piaf`]'s read plan. [`culvert`], [`plumbob`] and [`spiritlevel`] drive it through
+`hdmi-hal`'s traits, so the same code later runs over a production backend without change.
 
 ## Out of scope
 
 - **PHY programming** — Linux has no standard userspace interface to HDMI PHY registers;
   `StubPhy` forwards each call to a callback instead.
-- **EDID reads** — EDID is at I²C address 0x50 on the DDC bus; this crate implements the
-  SCDC transport at 0x54. Parsing EDID is piaf's.
+- **EDID parsing** — `edid::read_edid` reads the blocks; parsing them is piaf's.
 - **CEC, hotplug detection and enumerating connectors** — `connector_ddc_adapter` resolves
   one named connector; the rest is the caller's.
 - **The production path** — that is a kernel driver using the DRM driver's `i2c_adapter`.
@@ -179,6 +184,8 @@ Licensed under the [Mozilla Public License 2.0](LICENSE).
 [`StubPhy`]: https://docs.rs/hdmi-hal-i2c-dev/latest/hdmi_hal_i2c_dev/phy/struct.StubPhy.html
 [`culvert`]: https://crates.io/crates/culvert
 [`plumbob`]: https://crates.io/crates/plumbob
+[`spiritlevel`]: https://crates.io/crates/spiritlevel
+[`piaf`]: https://crates.io/crates/piaf
 [`doc/architecture.md`]: doc/architecture.md
 [`doc/setup.md`]: doc/setup.md
 [`doc/testing.md`]: doc/testing.md

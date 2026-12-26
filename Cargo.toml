@@ -1,6 +1,6 @@
 [package]
 name = "hdmi-hal-i2c-dev"
-version = "0.7.0"
+version = "0.8.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Linux userspace hdmi-hal backend via /dev/i2c-N (i2c-dev)"
@@ -22,7 +22,7 @@ integration = []
 display-types = "0.8.1"
 hdmi-hal = "0.8"
 i2cdev = "0.6.2"
-piaf = "0.11"
+piaf = "0.12"
 libc = "0.2"
 
 [dev-dependencies]
