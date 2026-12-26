@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking changes
+
+- **Requires piaf 0.12** (the requirement was `0.11`), so the backend builds alongside
+  concordance 0.6 and the rest of the stack on piaf 0.12. The piaf types in its API
+  (`read_edid`'s read plan, errors and warnings) are now 0.12's.
+
 ### Fixed
 
 - **The README no longer lists reading the EDID as out of scope**: `edid::read_edid` reads
