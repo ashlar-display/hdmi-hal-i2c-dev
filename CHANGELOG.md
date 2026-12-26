@@ -9,9 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Breaking changes
 
-- **Requires piaf 0.12** (the requirement was `0.11`), so the backend builds alongside
-  concordance 0.6 and the rest of the stack on piaf 0.12. The piaf types in its API
-  (`read_edid`'s read plan, errors and warnings) are now 0.12's.
+- **Requires piaf 0.12** (the requirement was `0.11`), so a project on piaf 0.12 gets one
+  piaf. The piaf types in the API (`read_edid`'s read plan, errors and warnings) are now
+  0.12's, so a project that names piaf itself moves to 0.12 with it.
 
 ### Fixed
 
