@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-26
+
 ### Breaking changes
 
 - **Requires piaf 0.12** (the requirement was `0.11`), so a project on piaf 0.12 gets one
