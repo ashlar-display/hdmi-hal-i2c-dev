@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The README no longer lists reading the EDID as out of scope**: `edid::read_edid` reads
+  it, and parsing it is piaf's. The README and `CONTRIBUTING.md` also name the traits the
+  backend implements, where they named `HdmiPhy`, which hdmi-hal no longer has, and the
+  stack diagram shows what culvert, plumbob and spiritlevel each drive.
+  `doc/architecture.md` and `doc/roadmap.md` no longer speak of it as an SCDC crate.
+
 ### Internal
 
 - Mutation testing (cargo-mutants) runs the shared workflow in `ashlar-display/.github`: on

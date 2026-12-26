@@ -15,8 +15,7 @@ second crate in this stack needs DDC adapter resolution, `connector_ddc_adapter`
 move to a dedicated `linux-drm` (or similarly named) utility crate, and this crate
 should take a dependency on it.
 
-**Trigger:** a second crate needs `connector_ddc_adapter`, or `piaf` needs to locate a
-DDC bus without going through SCDC.
+**Trigger:** a second crate needs `connector_ddc_adapter`.
 
 ## `from_file` constructor for `I2cDevBus`
 
