@@ -61,7 +61,6 @@ jobs:
       - name: Clippy
         run: cargo clippy --locked --all-targets -- -D warnings
 
-      # The Tier 2 tests cannot run here (they need i2c-stub), but they are linted.
       - name: Clippy (integration tests)
         run: cargo clippy --locked --all-targets --features integration -- -D warnings
 
@@ -72,10 +71,59 @@ jobs:
       - name: Test
         run: cargo test --locked
 
-      # NOTE: `cargo test --locked --features integration` is intentionally NOT
-      # run here. The Tier 2 integration tests require the i2c-stub kernel module
-      # and a /dev/i2c-N device node; they cannot run in a standard CI environment.
-      # See doc/setup.md for how to run them locally before a release.
+  # The Tier 2 tests, against the i2c-stub kernel module (doc/setup.md). They are also what
+  # tests the calls .cargo/mutants.toml excludes.
+  i2c-stub:
+    name: Test (i2c-stub)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install stable toolchain
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+
+      # A runner kernel may ship the module in a package the image leaves out.
+      - name: Make i2c-stub available
+        run: |
+          set -euo pipefail
+          if ! modinfo i2c-stub >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends "linux-modules-extra-$(uname -r)"
+          fi
+          sudo modprobe i2c-dev
+
+      # Two passes, as the stub registers one adapter: a chip at 0x54, then nothing there.
+      - name: Test against i2c-stub
+        env:
+          I2C_STUB_REQUIRED: '1' # a test that would skip fails instead
+        run: |
+          set -euo pipefail
+          # Loads the stub with its chip at $1, opens its device node and sets n to its
+          # number.
+          load() {
+            sudo modprobe -r i2c-stub
+            sudo modprobe i2c-stub chip_addr="$1"
+            sudo udevadm settle
+            local adapter
+            for adapter in /sys/class/i2c-dev/i2c-*; do
+              if [[ $(<"$adapter/name") == 'SMBus stub driver' ]]; then
+                n=${adapter##*i2c-}
+                sudo chmod a+rw "/dev/i2c-$n"
+                return
+              fi
+            done
+            echo '::error::no i2c-stub adapter'
+            return 1
+          }
+          load 0x54
+          I2C_STUB_ADAPTER=$n cargo test --locked --features integration -- --skip no_chip
+          load 0x55
+          I2C_STUB_ADAPTER_NACK=$n cargo test --locked --features integration no_chip
 
   # cargo-msrv reads the MSRV from Cargo.toml's rust-version and runs the checks on that
   # toolchain. Built from crates.io with --locked at a pinned version, not install-action:
