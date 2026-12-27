@@ -1,0 +1,9 @@
+# Mutants that no test in the mutation run can catch, excluded from mutation testing
+# (cargo-mutants). Each entry names its functions, with the reason. What the entries exclude
+# is listed in mutants-excluded.txt.
+exclude_re = [
+    # One-line calls into the kernel, on a device that only a real or stub I2C node can open,
+    # and the mutation run has neither. `tests/smbus_bus.rs` catches them against `i2c-stub`
+    # (doc/setup.md says how to load it; run cargo-mutants with `--features integration`).
+    'replace <impl Smbus for LinuxI2CDevice>::',
+]

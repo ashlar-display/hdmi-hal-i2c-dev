@@ -47,20 +47,26 @@ fn writes_and_reads_round_trip_through_smbus_calls() {
         return;
     };
     assert_eq!(bus.adapter(), Some("SMBus stub driver"));
+    // The stub keeps its registers between runs, so each write is the inverse of what they
+    // hold: a write that did nothing cannot read back as done.
     // A byte-data write, read back with a byte-data read.
-    bus.write(SCDC, &[0x02, 0x01]).unwrap();
     let mut byte = [0u8; 1];
     bus.write_read(SCDC, &[0x02], &mut byte).unwrap();
-    assert_eq!(byte, [0x01]);
+    let new = !byte[0];
+    bus.write(SCDC, &[0x02, new]).unwrap();
+    bus.write_read(SCDC, &[0x02], &mut byte).unwrap();
+    assert_eq!(byte, [new]);
     // An I²C block write, read back with an I²C block read.
-    bus.write(SCDC, &[0x40, 0xA1, 0xA2, 0xA3]).unwrap();
     let mut block = [0u8; 3];
     bus.write_read(SCDC, &[0x40], &mut block).unwrap();
-    assert_eq!(block, [0xA1, 0xA2, 0xA3]);
+    let new = block.map(|held| !held);
+    bus.write(SCDC, &[0x40, new[0], new[1], new[2]]).unwrap();
+    bus.write_read(SCDC, &[0x40], &mut block).unwrap();
+    assert_eq!(block, new);
     // A byte write sets the stub's pointer; a byte read reads at it.
     bus.write(SCDC, &[0x40]).unwrap();
     bus.read(SCDC, &mut byte).unwrap();
-    assert_eq!(byte, [0xA1]);
+    assert_eq!(byte, [new[0]]);
 }
 
 #[test]
