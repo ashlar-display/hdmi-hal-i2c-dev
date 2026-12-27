@@ -201,6 +201,11 @@ fn eddc_reaches_no_segment_beyond_its_own_and_messages_stay_under_the_kernels_li
         }
     );
     assert!(seen.lock().unwrap().is_empty());
+
+    // The limits themselves are reached.
+    bus.read_segmented(EddcTarget::Edid, MAX_SEGMENT, 0, &mut block)
+        .unwrap();
+    bus.write(SCDC, &big[..MAX_MESSAGE_LEN]).unwrap();
 }
 
 #[test]
@@ -335,14 +340,16 @@ fn open_takes_the_capabilities_from_the_adapters_name() {
     let file = tempfile::NamedTempFile::new().unwrap();
     let bus = I2cDevBus::open_in(&dir.path().join("sys"), file.path()).unwrap();
     assert_eq!(bus.adapter(), None);
-    let digits = dir.path().join("i2c-x7");
-    std::fs::write(&digits, b"").unwrap();
-    assert_eq!(
-        I2cDevBus::open_in(&dir.path().join("sys"), &digits)
-            .unwrap()
-            .adapter(),
-        None
-    );
+    // Nor is one without a number, though sysfs has a name for it.
+    for node in ["i2c-", "i2c-x7"] {
+        let sys = dir.path().join("sys").join(node);
+        std::fs::create_dir_all(&sys).unwrap();
+        std::fs::write(sys.join("name"), "DesignWare HDMI\n").unwrap();
+        let path = dir.path().join(node);
+        std::fs::write(&path, b"").unwrap();
+        let bus = I2cDevBus::open_in(&dir.path().join("sys"), &path).unwrap();
+        assert_eq!(bus.adapter(), None, "{node}");
+    }
     assert!(I2cDevBus::open("/dev/i2c-does-not-exist").is_err());
 }
 
