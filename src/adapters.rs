@@ -94,7 +94,8 @@ pub(crate) fn known(name: &str) -> Option<Known> {
         "oaktrail_hdmi_i2c" => (edid_fifo.with_max_segment(Some(0)), Eagain::Busy),
         "mediatek-hdmi-ddc-v2" => (
             general
-                .with_reachable_addresses((1 << EDID) | (1 << SCDC))
+                // One bit per address: the two are different, so they are added.
+                .with_reachable_addresses((1 << EDID) + (1 << SCDC))
                 .with_read_max(0)
                 .with_max_segment(Some(0)),
             Eagain::Busy,
