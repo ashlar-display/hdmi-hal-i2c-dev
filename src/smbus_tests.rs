@@ -204,6 +204,37 @@ fn what_smbus_cannot_do_is_refused_or_unsupported() {
 }
 
 #[test]
+fn a_write_then_read_that_smbus_cannot_express_never_reaches_the_chip() {
+    let (chip, calls) = chip();
+    let mut smbus = SmbusBus::new(chip, None);
+    // (written to, bytes written, read from, bytes read)
+    for (address, written, to, read) in [
+        (SCDC, 1, EDID, 2),
+        (SCDC, 2, SCDC, 2),
+        (SCDC, 1, SCDC, 0),
+        (SCDC, 1, SCDC, BLOCK_MAX + 1),
+    ] {
+        let bytes = vec![0u8; written];
+        let mut buf = vec![0u8; read];
+        let result = smbus.transfer(&mut [
+            Message::Write {
+                address,
+                bytes: &bytes,
+            },
+            Message::Read {
+                address: to,
+                buf: &mut buf,
+            },
+        ]);
+        assert!(
+            matches!(result, Err(LinuxI2CError::Errno(libc::EOPNOTSUPP))),
+            "{address:#x} {written}, {to:#x} {read}: {result:?}"
+        );
+    }
+    assert!(calls.lock().unwrap().is_empty());
+}
+
+#[test]
 fn a_missing_chip_is_no_acknowledge_of_the_address() {
     let (mut chip, _) = chip();
     chip.missing = Some(u16::from(EDID));
