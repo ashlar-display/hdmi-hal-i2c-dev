@@ -18,9 +18,17 @@
 #![cfg(feature = "integration")]
 
 use std::path::PathBuf;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use hdmi_hal::ddc::{DdcBus, DdcError, DdcErrorKind, EDID, NoAcknowledgeSource, SCDC};
 use hdmi_hal_i2c_dev::I2cDevBus;
+
+/// Held by a test for as long as it uses the chip: the tests run at the same time, against one
+/// chip whose registers and read pointer they share.
+fn chip() -> MutexGuard<'static, ()> {
+    static CHIP: Mutex<()> = Mutex::new(());
+    CHIP.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 fn adapter_path(var: &str) -> Option<PathBuf> {
     let Ok(n) = std::env::var(var) else {
@@ -43,6 +51,7 @@ fn open(var: &str) -> Option<I2cDevBus> {
 
 #[test]
 fn writes_and_reads_round_trip_through_smbus_calls() {
+    let _chip = chip();
     let Some(bus) = open("I2C_STUB_ADAPTER") else {
         return;
     };
@@ -71,6 +80,7 @@ fn writes_and_reads_round_trip_through_smbus_calls() {
 
 #[test]
 fn an_address_without_a_chip_is_no_acknowledge_and_the_bus_binds_back() {
+    let _chip = chip();
     let Some(bus) = open("I2C_STUB_ADAPTER") else {
         return;
     };

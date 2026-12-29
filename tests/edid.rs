@@ -161,7 +161,13 @@ fn a_bad_base_block_is_refused_and_a_bad_extension_is_reported() {
     let bench = Bench::new(SinkConfig::new(), &store).unwrap();
     let (read, warnings) = read(&bench).unwrap();
     assert_eq!(read, store);
-    assert_eq!(warnings, [ReadWarning::ChecksumMismatch { block: 1 }]);
+    assert!(
+        matches!(
+            warnings[..],
+            [ReadWarning::ChecksumMismatch { block: 1, .. }]
+        ),
+        "{warnings:?}"
+    );
 }
 
 #[test]

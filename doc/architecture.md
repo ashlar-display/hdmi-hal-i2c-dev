@@ -397,6 +397,7 @@ pub fn read_edid<B: DdcBus + ?Sized>(
 
 #[non_exhaustive]
 pub enum EdidReadError<E> {
+    #[non_exhaustive]
     Bus { block: u8, error: E },   // the bus failed reading `block`
     Refused(ReadError),            // the base block failed its checks
     NoRoom,                        // `blocks` is empty
@@ -422,15 +423,19 @@ The error type for all fallible operations in this crate.
 #[non_exhaustive]
 pub enum I2cDevError {
     /// The specified DRM connector was not found in sysfs.
+    #[non_exhaustive]
     ConnectorNotFound { connector: String },
     /// The connector exists in sysfs but has no `ddc` symlink.
     /// The connector's driver sets no DDC adapter for it; whether a sink is attached makes
     /// no difference.
+    #[non_exhaustive]
     ConnectorHasNoDdcAdapter { connector: String },
     /// The `ddc` symlink exists but its target does not contain a recognizable
     /// adapter index. This indicates an unexpected sysfs layout.
+    #[non_exhaustive]
     DdcAdapterIndexUnparseable { symlink_target: PathBuf },
     /// The `/dev/i2c-N` device could not be opened.
+    #[non_exhaustive]
     DeviceOpenFailed { path: PathBuf, source: io::Error },
     /// An `I2C_RDWR` transfer, or an SMBus call, failed.
     #[non_exhaustive]
@@ -448,10 +453,15 @@ pub enum I2cDevError {
 #[non_exhaustive]
 pub enum Refusal {
     EmptyWrite,
+    #[non_exhaustive]
     TooLong { len: usize, max: usize },
+    #[non_exhaustive]
     Unreachable { address: u8 },
+    #[non_exhaustive]
     Target { address: u8 },
+    #[non_exhaustive]
     Segment { segment: u8 },
+    #[non_exhaustive]
     PastSegmentEnd { offset: u8, len: usize },
 }
 
@@ -481,6 +491,7 @@ pub enum I2cErrorKind {
     /// The adapter does not support the operation (`EOPNOTSUPP`).
     Unsupported,
     /// An errno that does not map to any known I²C condition.
+    #[non_exhaustive]
     Unknown { errno: i32 },
 }
 ```
