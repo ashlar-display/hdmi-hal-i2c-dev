@@ -397,6 +397,7 @@ pub fn read_edid<B: DdcBus + ?Sized>(
 
 #[non_exhaustive]
 pub enum EdidReadError<E> {
+    #[non_exhaustive]
     Bus { block: u8, error: E },   // the bus failed reading `block`
     Refused(ReadError),            // the base block failed its checks
     NoRoom,                        // `blocks` is empty

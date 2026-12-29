@@ -120,11 +120,14 @@ fn a_bus_limited_to_segment_0_reads_two_blocks_and_says_so() {
     let mut blocks = [[0u8; BLOCK_LEN]; 8];
     let plan = read_edid(&store, &mut blocks, ReadOptions::new()).unwrap();
     assert_eq!(plan.blocks_read(), 2);
-    assert!(plan.warnings().any(|w| w
-        == ReadWarning::BlocksNotRead {
+    assert!(plan.warnings().any(|w| matches!(
+        w,
+        ReadWarning::BlocksNotRead {
             edid_blocks: 4,
-            read: 2
-        }));
+            read: 2,
+            ..
+        }
+    )));
     assert!(
         store
             .calls
@@ -197,7 +200,7 @@ fn a_bad_base_block_is_refused_and_a_bad_extension_is_reported() {
     assert_eq!(plan.blocks_read(), 2);
     assert!(
         plan.warnings()
-            .any(|w| w == ReadWarning::ChecksumMismatch { block: 1 })
+            .any(|w| matches!(w, ReadWarning::ChecksumMismatch { block: 1, .. }))
     );
 }
 
