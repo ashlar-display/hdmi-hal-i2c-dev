@@ -260,7 +260,10 @@ fn block_read_past_0xff_ends_at_0xff_on_i2c_stub() {
             err,
             I2cDevError::Transfer {
                 address: 0x54,
-                kind: I2cErrorKind::Unknown { errno: libc::EIO },
+                kind: I2cErrorKind::Unknown {
+                    errno: libc::EIO,
+                    ..
+                },
                 ..
             }
         ),
